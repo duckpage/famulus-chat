@@ -1,4 +1,4 @@
-# On a published GitHub release: the npm package of this module. It builds against @duckpage/famulus from npm, so the
+# On a published GitHub release: the npm package of this module, at the version of the release's tag (v0.2.0 -> 0.2.0). It builds against @duckpage/famulus from npm, so the
 # core version it needs must be published first. A prerelease goes to the npm tag "next". Setup: docs/development.md.
 name: Release
 
@@ -21,17 +21,28 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: The tag must match package.json
+      - name: The version is the tag
         run: |
-          version=$(node -p "require('./package.json').version")
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $version"
+          version="${GITHUB_REF_NAME#v}"
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::tag $GITHUB_REF_NAME is not a version (v1.2.3 or v1.2.3-rc.1)"
             exit 1
           fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
       # No lockfile: a module is a library (see docs/development.md).
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      # The provenance log (Sigstore) sometimes answers 500: retry, and stop if the version went out anyway.
       - name: Publish
-        run: npm publish --provenance --access public --tag "${{ github.event.release.prerelease && 'next' || 'latest' }}"
+        run: |
+          for attempt in 1 2 3; do
+            npm publish --provenance --access public --tag "${{ github.event.release.prerelease && 'next' || 'latest' }}" && exit 0
+            sleep 20
+            npm view "@duckpage/famulus-chat@$VERSION" version > /dev/null 2>&1 && { echo "$VERSION is published"; exit 0; }
+            echo "attempt $attempt failed, retrying in 60s"
+            sleep 60
+          done
+          exit 1
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
