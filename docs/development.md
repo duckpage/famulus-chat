@@ -5,8 +5,7 @@ npm install && npm run build
 ```
 
 `@duckpage/famulus` is a peer dependency: at runtime it is always the running core. For the build it is a development
-dependency from npm. Until the core is published, or to build against a core you are changing, install it from a
-built checkout instead:
+dependency from npm. To build against a core you are changing, install it from a built checkout instead:
 
 ```sh
 npm install --no-save ../famulus     # the core's checkout, built with npm run build
