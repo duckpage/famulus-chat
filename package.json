@@ -1,0 +1,49 @@
+{
+  "name": "@duckpage/famulus-chat",
+  "version": "0.1.0",
+  "description": "Famulus module: chat with the owner on Telegram or Nextcloud Talk (notifications, commands, cloud consultations).",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duckpage/famulus-chat.git"
+  },
+  "homepage": "https://github.com/duckpage/famulus-chat",
+  "author": "DuckPage di Olimpi e Rusu S.n.c.",
+  "keywords": [
+    "famulus",
+    "famulus-module",
+    "chat",
+    "notifications",
+    "telegram",
+    "nextcloud-talk"
+  ],
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "views",
+    "LICENSE",
+    "README.md"
+  ],
+  "famulus": {
+    "module": "dist/index.js",
+    "views": "views"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "axios": "^1.19.0"
+  },
+  "peerDependencies": {
+    "@duckpage/famulus": ">=0.1.0"
+  },
+  "devDependencies": {
+    "@duckpage/famulus": "^0.1.0",
+    "@types/node": "^26.0.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.vscode/
+.idea/
+# compiler output belongs in dist/ only
+src/**/*.js
+# a library: the project lockfile pins versions
+package-lock.json

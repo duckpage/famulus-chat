@@ -1,0 +1,98 @@
+{# Chat tab: only the fields of the chosen channel, and a test send with the values in the form. #}
+{% set tg = section.telegram or {} %}
+{% set nc = section.nextcloud_talk or {} %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <label class="form-label">Channel</label>
+    <select class="form-select" name="chat_provider" id="chat_provider">
+      <option value="" {% if not section.provider %}selected{% endif %}>Off</option>
+      <option value="telegram" {% if section.provider == 'telegram' %}selected{% endif %}>Telegram</option>
+      <option value="nextcloud_talk" {% if section.provider == 'nextcloud_talk' %}selected{% endif %}>Nextcloud Talk</option>
+    </select>
+    <div class="form-text">The credentials of both channels stay saved: this picks the one in use.</div>
+  </div>
+</div>
+<div class="row g-3 mt-1" data-chat-provider="telegram">
+  <div class="col-md-5">
+    <label class="form-label">Bot token</label>
+    <input type="password" class="form-control" name="chat_telegram_bot_token" value="{{ tg.bot_token or '' }}" autocomplete="new-password" placeholder="123456:ABC-DEF...">
+    <div class="form-text">Created with @BotFather.</div>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Chat ID</label>
+    <input type="text" class="form-control" name="chat_telegram_chat_id" value="{{ tg.chat_id or '' }}" placeholder="-1001234567890">
+    <div class="form-text">A user or a group; the bot must be in it.</div>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Owner user ID</label>
+    <input type="text" class="form-control" name="chat_telegram_owner_id" value="{{ tg.owner_id or '' }}" placeholder="123456789">
+    <div class="form-text">Who can give commands. Empty: the chat itself, when it is a private chat.</div>
+  </div>
+</div>
+<div class="row g-3 mt-1" data-chat-provider="nextcloud_talk">
+  <div class="col-md-4">
+    <label class="form-label">Nextcloud URL</label>
+    <input type="text" class="form-control" name="chat_nc_url" value="{{ nc.url or '' }}" placeholder="https://cloud.example.com">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">User</label>
+    <input type="text" class="form-control" name="chat_nc_username" value="{{ nc.username or '' }}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">App password</label>
+    <input type="password" class="form-control" name="chat_nc_password" value="{{ nc.password or '' }}" autocomplete="new-password">
+    <div class="form-text">Settings &gt; Security &gt; App passwords.</div>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Conversation token</label>
+    <input type="text" class="form-control" name="chat_nc_room_token" value="{{ nc.room_token or '' }}" placeholder="abc123xy">
+    <div class="form-text">The last part of the URL: <code>/call/&lt;token&gt;</code>. The user must be in it.</div>
+  </div>
+  <div class="col-md-3 form-check mt-5 ms-2">
+    <input class="form-check-input" type="checkbox" name="chat_nc_ssl_verify" value="1" id="chat_nc_ssl_verify" {% if nc.ssl_verify != false %}checked{% endif %}>
+    <label class="form-check-label" for="chat_nc_ssl_verify">Verify the SSL certificate</label>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Owner</label>
+    <input type="text" class="form-control" name="chat_nc_owner" value="{{ nc.owner or '' }}" placeholder="owner">
+    <div class="form-text">The Nextcloud user who can give commands.</div>
+  </div>
+</div>
+<div class="form-check mt-3">
+  <input class="form-check-input" type="checkbox" name="chat_mirror_consult" value="1" id="chat_mirror_consult" {% if section.mirror_consult != false %}checked{% endif %}>
+  <label class="form-check-label" for="chat_mirror_consult">Copy every cloud consultation into the chat</label>
+  <div class="form-text">The owner can write <code>stop</code>, <code>start</code> or <code>status</code> in the chat.</div>
+</div>
+<div class="mt-3 d-flex gap-2 align-items-center">
+  <button class="btn btn-outline-secondary" type="button" id="chat-test-btn">Send a test message</button>
+  <span class="small" id="chat-test-status"></span>
+</div>
+<script>
+(function () {
+  var select = document.getElementById('chat_provider');
+  var form = select && select.form;
+  if (!form) return;
+  function sync() {
+    document.querySelectorAll('[data-chat-provider]').forEach(function (el) {
+      el.classList.toggle('d-none', el.getAttribute('data-chat-provider') !== select.value);
+    });
+  }
+  select.addEventListener('change', sync);
+  sync();
+  var btn = document.getElementById('chat-test-btn');
+  var status = document.getElementById('chat-test-status');
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    status.className = 'small text-muted';
+    status.textContent = 'Sending...';
+    fetch('/chat/test', { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        status.className = 'small ' + (data.ok ? 'text-success' : 'text-danger');
+        status.textContent = data.ok ? 'Message sent.' : ('Error: ' + data.error);
+      })
+      .catch(function (err) { status.className = 'small text-danger'; status.textContent = 'Error: ' + err; })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
