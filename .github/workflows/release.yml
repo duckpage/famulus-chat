@@ -29,8 +29,8 @@ jobs:
             exit 1
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      # No lockfile: a module is a library (see docs/development.md).
       - run: npm version "$VERSION" --no-git-tag-version --allow-same-version
+      # No lockfile: a module is a library (see docs/development.md).
       - run: npm install --no-audit --no-fund
       - run: npm run build
       # The provenance log (Sigstore) sometimes answers 500: retry, and stop if the version went out anyway.
