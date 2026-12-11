@@ -31,10 +31,13 @@ modules:
 ## Release
 
 A GitHub release publishes the package: [.github/workflows/release.yml](../.github/workflows/release.yml) runs
-when a release is **published**, checks that the tag is the version in `package.json` (`v0.2.0` or `0.2.0`),
-builds against `@duckpage/famulus` from npm and publishes `@duckpage/famulus-chat` with provenance. A *pre-release* goes to the
+when a release is **published**, takes the version from the tag (`v0.2.0` → `0.2.0`), builds against
+`@duckpage/famulus` from npm and publishes `@duckpage/famulus-chat` with provenance. A *pre-release* goes to the
 npm tag `next`.
 
-- Release the core first when this version needs a newer one: the build installs the core from npm.
+- To release: *Releases → Draft a new release*, a new tag `v0.2.0` on `main`, the title `v0.2.0`, *Publish release*.
+  Nothing has to change on `main` first.
+- Release the core first when this version needs a newer one, and wait a few minutes for npm to serve it: the build
+  installs the core from npm.
 - One-time setup: the secret `NPM_TOKEN`, an npm token that can publish to the `@famulus` scope (see the core's
   [release guide](https://github.com/duckpage/famulus/blob/main/docs/release.md)).
