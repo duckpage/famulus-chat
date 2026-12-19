@@ -159,3 +159,11 @@ test('core notifications are forwarded to the chat unless turned off', async () 
   assert.deepEqual(quiet, []);
   off.teardown();
 });
+
+
+test('a message without text, such as a photo, is ignored and starts no run', async () => {
+  const before = sent.length;
+  await chat.handle(message('m-photo', ''));
+  await sleep(80);
+  assert.equal(sent.length, before);
+});

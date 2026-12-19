@@ -17,7 +17,8 @@ Every message of the owner that is not a command is a request to the agent: a
 [run](https://github.com/duckpage/famulus/blob/main/docs/modules.md#runs) of the core in the workspace `chat:chat`
 (`chat.project`). The agent's last message comes back to the chat as a reply to the request: only the agent writes,
 the module adds no text of its own (`✓` when the agent ends without a message, `⚠️` and the error when the run
-fails or is interrupted). The answer arrives also when the run finishes after a restart.
+fails or is interrupted). Messages without text (a photo or file shared without a caption) are ignored: they are
+neither requests nor answers. The answer arrives also when the run finishes after a restart.
 
 A request within an hour of the last answer (`chat.conversation_minutes`) belongs to the same conversation and
 continues its harness session, so the agent remembers it; `new` starts a new conversation. The core queues the runs:

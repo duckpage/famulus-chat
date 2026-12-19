@@ -211,6 +211,8 @@ export class ChatModule extends BaseModule {
     ctx?.events.emit('chat.message', message);
     // In a group the agent hears only what is meant for it; only the owner drives it.
     if (!message.addressed || !message.fromOwner) return;
+    // Photos and files without a caption carry no text: neither a request nor an answer.
+    if (!message.text.trim()) return;
     // A question is waiting: the owner's message is its answer.
     if (this.waiting) {
       this.waiting(message.text);

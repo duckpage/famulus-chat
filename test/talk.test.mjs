@@ -21,3 +21,20 @@ test('no mention of the agent: not addressed by mention', () => {
   assert.deepEqual(talkText(msg, 'anubi'), { text: 'ciao @Mario', mentioned: false });
   assert.deepEqual(talkText({ message: 'ciao a tutti' }, 'anubi'), { text: 'ciao a tutti', mentioned: false });
 });
+
+
+test('a shared file without a caption is not turned into text', () => {
+  const file = {
+    message: '{file}',
+    messageParameters: { file: { type: 'file', id: '42', name: 'photo.jpg', mimetype: 'image/jpeg' } },
+  };
+  assert.deepEqual(talkText(file, 'anubi'), { text: '', mentioned: false });
+  const captioned = {
+    message: '{mention-user1} guarda {file}',
+    messageParameters: {
+      'mention-user1': { type: 'user', id: 'anubi', name: 'Anubi' },
+      file: { type: 'file', id: '42', name: 'photo.jpg', mimetype: 'image/jpeg' },
+    },
+  };
+  assert.deepEqual(talkText(captioned, 'anubi'), { text: 'guarda', mentioned: true });
+});

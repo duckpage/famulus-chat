@@ -217,6 +217,8 @@ export function talkText(msg: any, agent: string): { text: string; mentioned: bo
       mentioned = true;
       return '';
     }
+    // A shared file without a caption is not text: never turn its file name into a request.
+    if (p.type === 'file') return '';
     return p.type === 'user' ? `@${p.name || p.id}` : String(p.name || whole);
   });
   return { text: text.replace(/[ \t]{2,}/g, ' ').trim(), mentioned };
